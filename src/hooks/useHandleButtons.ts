@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Direction } from '../types';
+import type { Direction } from '../types';
 
 export const useHandleButtons = (updateState: (direction: Direction) => void) => {
   useEffect(() => {

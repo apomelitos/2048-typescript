@@ -1,4 +1,4 @@
-import { TileMeta, Direction } from '../types';
+import type { TileMeta, Direction } from '../types';
 
 type Position = [number, number];
 

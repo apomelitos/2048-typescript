@@ -1,10 +1,10 @@
-import { FC, useEffect, useEffectEvent, useState } from 'react';
+import { type FC, useEffect, useEffectEvent, useState } from 'react';
 
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
 import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
 import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 
-import { Direction } from '../types';
+import type { Direction } from '../types';
 import './VideoControl.scss';
 
 const MODEL_URL =

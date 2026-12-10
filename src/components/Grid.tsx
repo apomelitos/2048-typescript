@@ -1,5 +1,5 @@
-import { FC, ReactNode } from 'react';
-import { TileMeta } from '../types';
+import type { FC, ReactNode } from 'react';
+import type { TileMeta } from '../types';
 import './Grid.scss';
 import { Tile } from './Tile';
 import { ANIMATION_DURATION } from '../configs/consts';

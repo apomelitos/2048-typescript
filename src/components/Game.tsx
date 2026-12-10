@@ -1,5 +1,5 @@
-import { FC, useState, useRef } from 'react';
-import { TileMeta, Direction } from '../types';
+import { type FC, useState, useRef } from 'react';
+import type { TileMeta, Direction } from '../types';
 import { useHandleButtons } from '../hooks/useHandleButtons';
 import { useHandleTouches } from '../hooks/useHandleTouches';
 import {

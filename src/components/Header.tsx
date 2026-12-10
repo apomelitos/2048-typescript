@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import type { FC } from 'react';
 import './Header.scss';
 
 const GRID_SIZES: number[] = [4, 5, 6];
@@ -42,7 +42,7 @@ export const Header: FC<HeaderProps> = ({
           onResizeBoard(parseInt(e.target.value));
         }}
       >
-        {GRID_SIZES.map((size, idx) => (
+        {GRID_SIZES.map((size) => (
           <option key={size} defaultChecked={boardSize === size} value={size}>
             {size}
           </option>
