@@ -29,11 +29,11 @@ type GameState = {
 export const Game: FC = () => {
   const [size, setSize] = useState(DEFAULT_SIZE);
 
-  const [tiles, setTiles] = useState<TileMeta[]>(generateInitialTiles(size));
+  const [tiles, setTiles] = useState<TileMeta[]>(() => generateInitialTiles(size));
   const [prevState, setPrevState] = useState<GameState | null>(null);
 
   const [score, setScore] = useState(0);
-  const [bestScore, setBestScore] = useState(parseInt(window.localStorage.getItem('2048_best') || '0', 10));
+  const [bestScore, setBestScore] = useState(() => parseInt(window.localStorage.getItem('2048_best') || '0', 10));
 
   const [isGameOver, setIsGameOver] = useState(false);
   const [isGameWon, setIsGameWon] = useState(false);
