@@ -1,26 +1,29 @@
-import { useEffect } from 'react';
-import { Direction } from '../types';
+import { useEffect, useEffectEvent } from 'react';
+import type { Direction } from '../types';
+
+const KEY_DIRECTIONS: Record<string, Direction | undefined> = {
+  ArrowLeft: 'LEFT',
+  ArrowRight: 'RIGHT',
+  ArrowUp: 'UP',
+  ArrowDown: 'DOWN',
+};
 
 export const useHandleButtons = (updateState: (direction: Direction) => void) => {
+  const onDirection = useEffectEvent(updateState);
+
   useEffect(() => {
     const handleKeyPressed = (e: KeyboardEvent) => {
-      switch (e.key) {
-        case 'ArrowLeft':
-          updateState('LEFT');
-          break;
-        case 'ArrowRight':
-          updateState('RIGHT');
-          break;
-        case 'ArrowUp':
-          updateState('UP');
-          break;
-        case 'ArrowDown':
-          updateState('DOWN');
-      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+      const direction = KEY_DIRECTIONS[e.key];
+      if (!direction) return;
+
+      e.preventDefault();
+      onDirection(direction);
     };
 
     window.addEventListener('keydown', handleKeyPressed);
 
     return () => window.removeEventListener('keydown', handleKeyPressed);
-  }, [updateState]);
+  }, []);
 };

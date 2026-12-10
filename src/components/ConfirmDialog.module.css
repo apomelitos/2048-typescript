@@ -1,0 +1,65 @@
+.dialog {
+  box-sizing: border-box;
+  inline-size: min(24rem, 100% - 2rem);
+  padding: 1.5rem;
+  border: 1px solid light-dark(transparent, oklch(100% 0 0 / 0.1));
+  border-radius: var(--radius-lg);
+  background-color: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 1.5rem 3rem oklch(0% 0 0 / 0.25);
+
+  &:modal {
+    overscroll-behavior: contain;
+  }
+
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: oklch(0% 0 0 / 0.35);
+    backdrop-filter: blur(4px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] {
+      animation: dialog-in 200ms ease-out;
+    }
+
+    &[open]::backdrop {
+      animation: backdrop-in 200ms ease-out;
+    }
+  }
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.message {
+  margin: 0;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}

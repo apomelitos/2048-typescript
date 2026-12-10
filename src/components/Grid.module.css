@@ -1,0 +1,21 @@
+.grid {
+  --cell-size: calc(100% / var(--size));
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--gap);
+}
+
+.cell {
+  box-sizing: border-box;
+  inline-size: var(--cell-size);
+  aspect-ratio: 1;
+  padding: var(--gap);
+}
+
+.cellInner {
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-strong);
+}

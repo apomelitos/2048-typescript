@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
-import { Direction } from '../types';
+import type React from 'react';
+import { useRef } from 'react';
+import type { Direction } from '../types';
 
 type Coords = {
   clientX: number;

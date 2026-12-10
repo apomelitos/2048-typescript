@@ -1,4 +1,4 @@
-import { TileMeta, Direction } from '../types';
+import type { TileMeta, Direction } from '../types';
 
 type Position = [number, number];
 
@@ -26,8 +26,9 @@ const getTilesMatrix = (size: number, tiles: TileMeta[]): TileMeta[][] => {
   return matrix;
 };
 
+// Classic 2048 scoring: each merge adds the value of the tile it creates.
 export const getScoreFromMergePairs = (mergePairs: [TileMeta, TileMeta][]): number => {
-  return mergePairs.reduce((acc, item) => (acc || 0) + item[0].value, 0);
+  return mergePairs.reduce((acc, [source]) => acc + source.value * 2, 0);
 };
 
 export const mergeState = (state: TileMeta[], mergePairs: [TileMeta, TileMeta][]): TileMeta[] => {

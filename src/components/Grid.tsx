@@ -1,36 +1,33 @@
-import { FC } from 'react';
-import { TileMeta } from '../types';
-import './Grid.scss';
-import { Tile } from './Tile';
+import type { CSSProperties, FC } from 'react';
 import { ANIMATION_DURATION } from '../configs/consts';
+import type { TileMeta } from '../types';
+import styles from './Grid.module.css';
+import { Tile } from './Tile';
 
 type GridProps = {
   size: number;
   tiles: TileMeta[];
 };
 
-export const Grid: FC<GridProps> = ({ size, tiles, children }): JSX.Element => {
+export const Grid: FC<GridProps> = ({ size, tiles }) => {
   const style = {
-    '--cell-size': `${100 / size}%`,
+    '--size': size,
     '--merge-duration': `${ANIMATION_DURATION}ms`,
-  } as React.CSSProperties;
+  } as CSSProperties;
 
   return (
-    <div className='grid' style={style}>
-      {children}
+    <div className={styles.grid} style={style}>
       {tiles
-        .sort((a, b) => a.id - b.id) // Required for CSS transitions
+        .toSorted((a, b) => a.id - b.id) // Required for CSS transitions
         .map(({ id, value, position, isMerged }) => (
-          <Tile key={id} value={value} position={position} isMerged={isMerged} boardSize={size} />
+          <Tile key={id} value={value} position={position} isMerged={isMerged} />
         ))}
 
-      {Array(size * size)
-        .fill(0)
-        .map((_, idx) => (
-          <div key={`cell-${idx}`} className='grid-cell'>
-            <div className='grid-cell-inner' />
-          </div>
-        ))}
+      {Array.from({ length: size ** 2 }, (_, idx) => idx).map((key) => (
+        <div key={key} className={styles.cell}>
+          <div className={styles.cellInner} />
+        </div>
+      ))}
     </div>
   );
 };

@@ -1,10 +1,63 @@
-import { FC, useEffect, useState, useRef } from 'react';
+import { type FC, useEffect, useEffectEvent, useState } from 'react';
 
-import * as handPose from '@tensorflow-models/handpose';
-import '@tensorflow/tfjs-backend-webgl';
+import type { HandLandmarker } from '@mediapipe/tasks-vision';
+import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
+import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 
-import { Direction } from '../types';
-import './VideoControl.scss';
+import type { Direction } from '../types';
+import styles from './VideoControl.module.css';
+
+const MODEL_URL =
+  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const DETECTION_INTERVAL_MS = 80;
+const MIN_HAND_CONFIDENCE = 0.8;
+// Hand landmark index of the middle finger's DIP joint
+const MIDDLE_FINGER_DIP = 11;
+
+// x and y are normalized to [0, 1] in the unmirrored camera frame, where the player's right is the
+// frame's left. The preview is mirrored, so the hand in the outer quarter of a side, as the player
+// sees it, gives that direction.
+const getDirection = (x: number, y: number): Direction | undefined => {
+  if (Math.abs(x - 0.5) > 0.25) return x < 0.5 ? 'RIGHT' : 'LEFT';
+  if (Math.abs(y - 0.5) > 0.25) return y < 0.5 ? 'UP' : 'DOWN';
+};
+
+const fetchModel = async (): Promise<Uint8Array> => {
+  const response = await fetch(MODEL_URL);
+  if (!response.ok) throw new Error(`Failed to fetch hand landmarker model (${response.status})`);
+  return new Uint8Array(await response.arrayBuffer());
+};
+
+// The library is imported on first use, so it stays out of the main bundle.
+// The model downloads alongside it, and both delegate attempts share the bytes.
+const createHandLandmarker = async (): Promise<HandLandmarker> => {
+  const [{ HandLandmarker }, modelAssetBuffer] = await Promise.all([import('@mediapipe/tasks-vision'), fetchModel()]);
+  const create = (delegate: 'GPU' | 'CPU') =>
+    HandLandmarker.createFromOptions(
+      { wasmLoaderPath, wasmBinaryPath },
+      {
+        baseOptions: { modelAssetBuffer, delegate },
+        runningMode: 'VIDEO',
+        numHands: 1,
+        minHandDetectionConfidence: MIN_HAND_CONFIDENCE,
+        minHandPresenceConfidence: MIN_HAND_CONFIDENCE,
+      }
+    );
+
+  try {
+    return await create('GPU');
+  } catch {
+    return create('CPU');
+  }
+};
+
+// Created once per page and kept across webcam toggles; a failed attempt is retried next time.
+let handLandmarkerPromise: Promise<HandLandmarker> | undefined;
+const getHandLandmarker = (): Promise<HandLandmarker> =>
+  (handLandmarkerPromise ??= createHandLandmarker().catch((error: unknown) => {
+    handLandmarkerPromise = undefined;
+    throw error;
+  }));
 
 type VideoControlProps = {
   onDirectionChange: (direction: Direction) => void;
@@ -13,50 +66,12 @@ type VideoControlProps = {
   isVideoEnabled: boolean;
 };
 
-export const VideoControl: FC<VideoControlProps> = ({
-  onDirectionChange,
-  WIDTH,
-  HEIGHT,
-  isVideoEnabled,
-}): JSX.Element => {
+export const VideoControl: FC<VideoControlProps> = ({ onDirectionChange, WIDTH, HEIGHT, isVideoEnabled }) => {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [model, setModel] = useState<handPose.HandPose | null>(null);
 
-  const intervalRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const onNormalizeCoords = (x: number, y: number): Direction | undefined => {
-      if (Math.abs(WIDTH / 2 - Math.abs(x)) > WIDTH / 4) {
-        return Math.abs(x) < WIDTH / 2 ? 'RIGHT' : 'LEFT';
-      } else if (Math.abs(HEIGHT / 2 - y) > HEIGHT / 4) {
-        return y < HEIGHT / 2 ? 'UP' : 'DOWN';
-      }
-    };
-
-    const processPredictions = () => {
-      (async () => {
-        if (!model || !video || !stream) return;
-
-        const predictions = await model.estimateHands(video, true);
-
-        if (predictions.length && predictions[0].handInViewConfidence > 0.99) {
-          const [x, y] = predictions[0].annotations.middleFinger[2];
-          const newDirection = onNormalizeCoords(x, y);
-
-          if (newDirection) {
-            onDirectionChange(newDirection);
-          }
-        }
-      })();
-    };
-
-    intervalRef.current = window.setInterval(processPredictions, 80);
-
-    return () => {
-      if (intervalRef.current) window.clearInterval(intervalRef.current);
-    };
-  }, [model, video, stream, onDirectionChange, WIDTH, HEIGHT]);
+  // Always calls the latest callback without making it an effect dependency.
+  const emitDirection = useEffectEvent(onDirectionChange);
 
   // get stream
   useEffect(() => {
@@ -77,29 +92,47 @@ export const VideoControl: FC<VideoControlProps> = ({
 
     return () => {
       setStream((prev) => {
-        prev?.getTracks().forEach((track) => track.stop());
+        for (const track of prev?.getTracks() ?? []) track.stop();
         return null;
       });
     };
   }, [isVideoEnabled, WIDTH, HEIGHT]);
 
-  // start video & load model
+  // start video and poll the model
   useEffect(() => {
     if (!stream || !video) return;
 
     video.srcObject = stream;
 
-    const loadModel = async () => {
-      const model = await handPose.load();
-      setModel(model);
-    };
+    let cancelled = false;
+    let intervalId: number | undefined;
 
-    loadModel();
+    getHandLandmarker()
+      .then((landmarker) => {
+        if (cancelled) return;
+        intervalId = window.setInterval(() => {
+          if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+
+          const point = landmarker.detectForVideo(video, performance.now()).landmarks[0]?.[MIDDLE_FINGER_DIP];
+          const direction = point && getDirection(point.x, point.y);
+
+          if (direction) emitDirection(direction);
+        }, DETECTION_INTERVAL_MS);
+      })
+      .catch((error) => console.error(error));
 
     return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
       video.srcObject = null;
     };
   }, [stream, video]);
 
-  return <div className='video-wrapper'>{stream && <video ref={setVideo} autoPlay muted></video>}</div>;
+  if (!stream) return null;
+
+  return (
+    <div className={styles.preview}>
+      <video ref={setVideo} className={styles.video} autoPlay muted playsInline />
+    </div>
+  );
 };

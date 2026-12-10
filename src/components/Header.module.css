@@ -1,0 +1,120 @@
+.header {
+  container: header / inline-size;
+  grid-area: header;
+  display: grid;
+  gap: 1rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, 2rem + 2.5vw, 3.5rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.scores {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.score {
+  min-inline-size: 4.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  text-align: center;
+
+  & dt {
+    color: var(--ink-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  & dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sizes {
+  display: flex;
+  /* Reset the fieldset's default box */
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+}
+
+.size {
+  min-block-size: var(--target-size);
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+
+  &[aria-pressed="true"] {
+    background-color: var(--raised);
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 0.2rem var(--surface),
+      0 1px 2px oklch(0% 0 0 / 0.08);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* On narrow boards the toolbar fits on one row once Undo is icon-only. */
+@container header (width < 26rem) {
+  .size {
+    padding-inline: 0.7rem;
+  }
+
+  .undoLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
