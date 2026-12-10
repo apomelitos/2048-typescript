@@ -1,22 +1,21 @@
 .grid {
+  --cell-size: calc(100% / var(--size));
+
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  margin: var(--grid-gap);
-  position: relative;
-  box-sizing: border-box;
+  margin: var(--gap);
 }
 
 .cell {
-  padding: var(--grid-gap);
-  width: var(--cell-size);
-  aspect-ratio: 1 / 1;
   box-sizing: border-box;
+  inline-size: var(--cell-size);
+  aspect-ratio: 1;
+  padding: var(--gap);
 }
 
 .cellInner {
-  box-sizing: border-box;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--border-radius);
-  background-color: #9e9494;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-strong);
 }

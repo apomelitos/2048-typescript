@@ -127,5 +127,11 @@ export const VideoControl: FC<VideoControlProps> = ({ onDirectionChange, WIDTH, 
     };
   }, [stream, video]);
 
-  return <div className={styles.wrapper}>{stream && <video ref={setVideo} autoPlay muted></video>}</div>;
+  if (!stream) return null;
+
+  return (
+    <div className={styles.preview}>
+      <video ref={setVideo} className={styles.video} autoPlay muted playsInline />
+    </div>
+  );
 };

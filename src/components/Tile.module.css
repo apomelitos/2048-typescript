@@ -1,101 +1,72 @@
 .wrapper {
   position: absolute;
-  z-index: 10;
-  aspect-ratio: 1 / 1;
-  width: var(--cell-size);
-  padding: var(--grid-gap);
+  top: 0;
+  left: 0;
+  z-index: 1;
   box-sizing: border-box;
-  transition-property: color, background-color, top, left;
-  transition-duration: 300ms; /* duration should correspond to the delay of setting merged state */
+  inline-size: var(--cell-size);
+  aspect-ratio: 1;
+  padding: var(--gap);
+  translate: calc(var(--col) * 100%) calc(var(--row) * 100%);
+  transition: translate var(--merge-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
 }
 
+/* One hue ramp for every value: --step is log2(value), so 2 is step 1 and 2048 is step 11. */
 .tile {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--border-radius);
-  font-size: 5vmin;
-  color: var(--tile-color);
-  background-color: var(--tile-bg);
-  box-shadow:
-    0 0 30px 10px rgba(243, 215, 116, var(--tile-glow, 0)),
-    inset 0 0 1px rgba(255, 255, 255, 0);
+  --l: calc(94% - var(--step) * 4.5%);
+  --c: min(0.19, 0.02 + var(--step) * 0.025);
+  --h: calc(230 + var(--step) * 19.5);
+
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  background-color: oklch(var(--l) var(--c) var(--h));
+  box-shadow: inset 0 -0.2rem 0 oklch(0% 0 0 / 0.12);
+  color: white;
+  font-size: calc(100cqi / var(--size) * max(0.22, 0.52 - var(--digits) * 0.07));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
-.tile[data-value="2"] {
-  --tile-color: #000;
-  --tile-bg: #eee4da;
+.darkInk {
+  color: oklch(28% 0.03 265);
 }
-.tile[data-value="4"] {
-  --tile-color: #000;
-  --tile-bg: #ede0c8;
-}
-.tile[data-value="8"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #f2b179;
-}
-.tile[data-value="16"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #f59563;
-}
-.tile[data-value="32"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #f67c5f;
-}
-.tile[data-value="64"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #f65e3b;
-}
-.tile[data-value="128"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #edcf72;
-  --tile-glow: 0.2381;
-}
-.tile[data-value="256"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #edcc61;
-  --tile-glow: 0.31746;
-}
-.tile[data-value="512"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #edc850;
-  --tile-glow: 0.39683;
-}
-.tile[data-value="1024"] {
-  --tile-color: #f9f6f2;
-  --tile-bg: #edc53f;
-  --tile-glow: 0.47619;
-}
-.tile[data-value="2048"] {
-  --tile-color: #000;
-  --tile-bg: #ede0c8;
-  --tile-glow: 0.55556;
+
+.top {
+  background-color: var(--gold);
+  box-shadow:
+    0 0 1.5rem oklch(84% 0.16 85 / 0.6),
+    inset 0 -0.2rem 0 oklch(0% 0 0 / 0.12);
+  color: oklch(30% 0.06 60);
 }
 
 .merged {
-  animation: merge-tile var(--merge-duration);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pop var(--merge-duration) ease-out;
+  }
 }
 
 .new {
-  animation: create-tile var(--merge-duration);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: appear var(--merge-duration) ease-out;
+  }
 }
 
-@keyframes create-tile {
+@keyframes appear {
   from {
-    transform: scale(0.6);
-  }
-  to {
-    transform: scale(1);
+    opacity: 0;
+    scale: 0.6;
   }
 }
 
-@keyframes merge-tile {
+@keyframes pop {
   60% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
+    scale: 1.15;
   }
 }

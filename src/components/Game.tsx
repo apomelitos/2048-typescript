@@ -14,6 +14,7 @@ import { Grid } from './Grid';
 import { Header } from './Header';
 import { VideoControl } from './VideoControl';
 import { ANIMATION_DURATION } from '../configs/consts';
+import button from './Button.module.css';
 import styles from './Game.module.css';
 
 const DEFAULT_SIZE = 4;
@@ -21,6 +22,7 @@ const DEFAULT_SIZE = 4;
 type GameState = {
   tiles: TileMeta[];
   score: number;
+  size: number;
 };
 
 export const Game: FC = () => {
@@ -52,7 +54,7 @@ export const Game: FC = () => {
       return;
     }
 
-    setPrevState({ tiles, score });
+    setPrevState({ tiles, score, size });
 
     setTimeout(() => {
       const currentState = mergeState(movedState, mergePairs);
@@ -88,55 +90,104 @@ export const Game: FC = () => {
     if (prevState !== null) {
       setTiles(prevState.tiles);
       setScore(prevState.score);
+      setSize(prevState.size);
       setPrevState(null);
     }
   };
 
-  const startNewGameHandler = (size: number) => {
+  // Undo can bring back the game this replaces, so a mistaken tap on New game or a size costs nothing.
+  const startNewGameHandler = (newSize: number) => {
+    setPrevState({ tiles, score, size });
     setScore(0);
-    setTiles(generateInitialTiles(size));
-    setPrevState(null);
+    setTiles(generateInitialTiles(newSize));
     setIsGameOver(false);
+    setIsGameWon(false);
     setShouldShowWinOverlay(true);
-    setSize(size);
+    setSize(newSize);
   };
 
   const overlay =
     isGameWon && shouldShowWinOverlay ? (
-      <div className={`${styles.overlay} ${styles.win}`}>
-        you won
-        <button
-          className={styles.btn}
-          onClick={() => setShouldShowWinOverlay(false)}
-          onTouchStart={() => setShouldShowWinOverlay(false)}
-        >
-          Continue
-        </button>
+      <div role='dialog' aria-labelledby='overlay-title' className={`${styles.overlay} ${styles.won}`}>
+        <h2 id='overlay-title' className={styles.overlayTitle}>
+          You made 2048!
+        </h2>
+        <p className={styles.overlayText}>Keep going for a higher score?</p>
+        <div className={styles.overlayActions}>
+          <button type='button' className={button.button} onClick={() => startNewGameHandler(size)}>
+            New game
+          </button>
+          <button
+            type='button'
+            className={`${button.button} ${button.primary}`}
+            onClick={() => setShouldShowWinOverlay(false)}
+            autoFocus
+          >
+            Keep going
+          </button>
+        </div>
       </div>
     ) : (
-      isGameOver && <div className={styles.overlay}>game over</div>
+      isGameOver && (
+        <div role='dialog' aria-labelledby='overlay-title' className={styles.overlay}>
+          <h2 id='overlay-title' className={styles.overlayTitle}>
+            Game over
+          </h2>
+          <p className={styles.overlayText}>No moves left. You scored {score}.</p>
+          <div className={styles.overlayActions}>
+            <button
+              type='button'
+              className={button.button}
+              disabled={prevState === null}
+              onClick={revertStateBackHandler}
+            >
+              Undo
+            </button>
+            <button
+              type='button'
+              className={`${button.button} ${button.primary}`}
+              onClick={() => startNewGameHandler(size)}
+              autoFocus
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      )
     );
 
   return (
-    <>
-      <div className={styles.wrapper}>
-        <Header
-          onStartNewGame={startNewGameHandler}
-          onRevertStateBack={revertStateBackHandler}
-          score={score}
-          bestScore={bestScore}
-          boardSize={size}
-          prevStateIsNull={prevState === null}
-          onEnableWebCamGestures={setIsVideoEnabled}
-          onResizeBoard={setSize}
-        />
-        <div className={styles.board} onTouchEnd={onTouchEnd} onTouchStart={onTouchStart}>
-          <Grid size={size} tiles={tiles}>
-            {overlay}
-          </Grid>
-        </div>
+    <main className={styles.game}>
+      <Header
+        score={score}
+        bestScore={bestScore}
+        boardSize={size}
+        canUndo={prevState !== null}
+        onNewGame={startNewGameHandler}
+        onUndo={revertStateBackHandler}
+      />
+      <div className={styles.board} onTouchEnd={onTouchEnd} onTouchStart={onTouchStart}>
+        <Grid size={size} tiles={tiles} />
+        {overlay}
       </div>
-      <VideoControl isVideoEnabled={isVideoEnabled} WIDTH={320} HEIGHT={240} onDirectionChange={updateState} />
-    </>
+      <footer className={styles.footer}>
+        <p className={styles.hint}>
+          <span className={styles.hintKeys}>Use the arrow keys to move the tiles</span>
+          <span className={styles.hintTouch}>Swipe the board to move the tiles</span>
+        </p>
+        <label className={styles.switch}>
+          <input
+            type='checkbox'
+            role='switch'
+            checked={isVideoEnabled}
+            onChange={(e) => setIsVideoEnabled(e.target.checked)}
+          />
+          Hand gestures
+        </label>
+      </footer>
+      <div className={styles.camera}>
+        <VideoControl isVideoEnabled={isVideoEnabled} WIDTH={320} HEIGHT={240} onDirectionChange={updateState} />
+      </div>
+    </main>
   );
 };
