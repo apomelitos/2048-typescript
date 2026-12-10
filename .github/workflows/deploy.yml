@@ -31,6 +31,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # vite build doesn't check types, so stop a broken commit here instead of deploying it.
+      - name: Type check
+        run: npm run typecheck
+
       - name: Build
         run: npm run build
 

@@ -13,7 +13,7 @@
     }
   },
   "linter": {
-    "rules": { "preset": "none" },
+    "rules": { "preset": "recommended" },
     "domains": { "react": "recommended" }
   },
   "assist": { "enabled": false }

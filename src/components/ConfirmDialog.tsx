@@ -49,10 +49,10 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({ open, title, message, ca
       </h1>
       <p className={styles.message}>{message}</p>
       <form method='dialog' className={styles.actions}>
-        <button ref={cancelRef} className={button.button} value='cancel'>
+        <button ref={cancelRef} type='submit' className={button.button} value='cancel'>
           {cancelLabel}
         </button>
-        <button className={`${button.button} ${button.primary}`} value={CONFIRM}>
+        <button type='submit' className={`${button.button} ${button.primary}`} value={CONFIRM}>
           {confirmLabel}
         </button>
       </form>

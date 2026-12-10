@@ -60,6 +60,11 @@
 
 .sizes {
   display: flex;
+  /* Reset the fieldset's default box */
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius);
   background-color: var(--surface);
 }

@@ -91,7 +91,7 @@ export const VideoControl: FC<VideoControlProps> = ({ onDirectionChange, WIDTH, 
 
     return () => {
       setStream((prev) => {
-        prev?.getTracks().forEach((track) => track.stop());
+        for (const track of prev?.getTracks() ?? []) track.stop();
         return null;
       });
     };

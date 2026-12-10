@@ -33,7 +33,7 @@ export const Game: FC = () => {
   const [prevState, setPrevState] = useState<GameState | null>(null);
 
   const [score, setScore] = useState(0);
-  const [bestScore, setBestScore] = useState(parseInt(window.localStorage.getItem('2048_best') || '0'));
+  const [bestScore, setBestScore] = useState(parseInt(window.localStorage.getItem('2048_best') || '0', 10));
 
   const [isGameOver, setIsGameOver] = useState(false);
   const [isGameWon, setIsGameWon] = useState(false);
@@ -42,24 +42,28 @@ export const Game: FC = () => {
   // Board size of the new game waiting for confirmation; null when no confirmation is open.
   const [pendingNewGameSize, setPendingNewGameSize] = useState<number | null>(null);
 
-  const isMovingRef = useRef(false);
+  // Timer that finishes the move being animated; undefined when no move is in progress.
+  const pendingMoveRef = useRef<number | undefined>(undefined);
 
   const updateState = (direction: Direction) => {
-    if (isMovingRef.current || isGameOver || (isGameWon && shouldShowWinOverlay) || pendingNewGameSize !== null) return;
-
-    isMovingRef.current = true;
+    if (
+      pendingMoveRef.current !== undefined ||
+      isGameOver ||
+      (isGameWon && shouldShowWinOverlay) ||
+      pendingNewGameSize !== null
+    )
+      return;
 
     const [movedState, mergePairs, changesCount] = moveState(size, tiles, direction);
     setTiles(movedState);
 
-    if (changesCount === 0) {
-      isMovingRef.current = false;
-      return;
-    }
+    if (changesCount === 0) return;
 
     setPrevState({ tiles, score, size });
 
-    setTimeout(() => {
+    pendingMoveRef.current = window.setTimeout(() => {
+      pendingMoveRef.current = undefined;
+
       const currentState = mergeState(movedState, mergePairs);
       const newScore = score + getScoreFromMergePairs(mergePairs);
 
@@ -79,15 +83,26 @@ export const Game: FC = () => {
       setTiles(currentState);
       setScore(newScore);
       setIsGameOver(!hasMoves);
-
-      isMovingRef.current = false;
-    }, ANIMATION_DURATION); // Should be the same as in CSS
+    }, ANIMATION_DURATION);
   };
 
   useHandleButtons(updateState);
   const [onTouchStart, onTouchEnd] = useHandleTouches(updateState);
 
+  // Stops the move being animated, so its timer can't overwrite the board that Undo or a new game puts in its place.
+  // Returns whether a move was stopped.
+  const cancelPendingMove = () => {
+    if (pendingMoveRef.current === undefined) return false;
+
+    window.clearTimeout(pendingMoveRef.current);
+    pendingMoveRef.current = undefined;
+    return true;
+  };
+
+  // During a move, prevState already holds the board from before it.
   const revertStateBackHandler = () => {
+    cancelPendingMove();
+
     if (isGameOver) setIsGameOver(false);
 
     if (prevState !== null) {
@@ -99,8 +114,9 @@ export const Game: FC = () => {
   };
 
   // Undo can bring back the game this replaces, so a mistaken tap on New game or a size costs nothing.
+  // During a move the board is half moved (merging tiles overlap), so Undo keeps the board from before that move.
   const startNewGameHandler = (newSize: number) => {
-    setPrevState({ tiles, score, size });
+    if (!cancelPendingMove()) setPrevState({ tiles, score, size });
     setScore(0);
     setTiles(generateInitialTiles(newSize));
     setIsGameOver(false);
@@ -134,6 +150,7 @@ export const Game: FC = () => {
             type='button'
             className={`${button.button} ${button.primary}`}
             onClick={() => setShouldShowWinOverlay(false)}
+            // biome-ignore lint/a11y/noAutofocus: the overlay appears after a move, so keyboard players need focus on it
             autoFocus
           >
             Keep going
@@ -160,6 +177,7 @@ export const Game: FC = () => {
               type='button'
               className={`${button.button} ${button.primary}`}
               onClick={() => startNewGameHandler(size)}
+              // biome-ignore lint/a11y/noAutofocus: the overlay appears after a move, so keyboard players need focus on it
               autoFocus
             >
               Try again
@@ -191,6 +209,7 @@ export const Game: FC = () => {
         <label className={styles.switch}>
           <input
             type='checkbox'
+            // biome-ignore lint/a11y/useAriaPropsForRole: a native checkbox exposes its checked state; ARIA in HTML says not to add aria-checked
             role='switch'
             checked={isVideoEnabled}
             onChange={(e) => setIsVideoEnabled(e.target.checked)}

@@ -30,7 +30,7 @@ export const Header: FC<HeaderProps> = ({ score, bestScore, boardSize, canUndo, 
         </dl>
       </div>
       <div className={styles.toolbar}>
-        <div role='group' aria-label='Board size' className={styles.sizes}>
+        <fieldset aria-label='Board size' className={styles.sizes}>
           {BOARD_SIZES.map((size) => (
             <button
               key={size}
@@ -42,7 +42,7 @@ export const Header: FC<HeaderProps> = ({ score, bestScore, boardSize, canUndo, 
               {size}×{size}
             </button>
           ))}
-        </div>
+        </fieldset>
         <div className={styles.actions}>
           <button type='button' className={button.button} disabled={!canUndo} onClick={onUndo}>
             <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor'>
