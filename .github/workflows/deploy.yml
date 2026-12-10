@@ -6,18 +6,27 @@ on:
 
   workflow_dispatch:
 
+# Pushes the build to the gh-pages branch.
+permissions:
+  contents: write
+
+# One deploy at a time; a newer push waits instead of racing the running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
+      # No dependency cache in a workflow that deploys with a write token (cache poisoning).
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
 
       - name: Install dependencies
         run: npm ci
