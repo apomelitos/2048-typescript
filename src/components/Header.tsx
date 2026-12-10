@@ -37,7 +37,7 @@ export const Header: FC<HeaderProps> = ({ score, bestScore, boardSize, canUndo, 
               type='button'
               className={styles.size}
               aria-pressed={boardSize === size}
-              onClick={() => onNewGame(size)}
+              onClick={() => size !== boardSize && onNewGame(size)}
             >
               {size}×{size}
             </button>

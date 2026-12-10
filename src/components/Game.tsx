@@ -10,6 +10,7 @@ import {
   getScoreFromMergePairs,
   generateInitialTiles,
 } from '../utils/gameUtils';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Grid } from './Grid';
 import { Header } from './Header';
 import { VideoControl } from './VideoControl';
@@ -38,11 +39,13 @@ export const Game: FC = () => {
   const [isGameWon, setIsGameWon] = useState(false);
   const [shouldShowWinOverlay, setShouldShowWinOverlay] = useState(true);
   const [isVideoEnabled, setIsVideoEnabled] = useState<boolean>(false);
+  // Board size of the new game waiting for confirmation; null when no confirmation is open.
+  const [pendingNewGameSize, setPendingNewGameSize] = useState<number | null>(null);
 
   const isMovingRef = useRef(false);
 
   const updateState = (direction: Direction) => {
-    if (isMovingRef.current || isGameOver || (isGameWon && shouldShowWinOverlay)) return;
+    if (isMovingRef.current || isGameOver || (isGameWon && shouldShowWinOverlay) || pendingNewGameSize !== null) return;
 
     isMovingRef.current = true;
 
@@ -106,6 +109,16 @@ export const Game: FC = () => {
     setSize(newSize);
   };
 
+  const requestNewGameHandler = (newSize: number) => {
+    if (score > 0) setPendingNewGameSize(newSize);
+    else startNewGameHandler(newSize);
+  };
+
+  const confirmNewGameHandler = (confirmed: boolean) => {
+    if (confirmed && pendingNewGameSize !== null) startNewGameHandler(pendingNewGameSize);
+    setPendingNewGameSize(null);
+  };
+
   const overlay =
     isGameWon && shouldShowWinOverlay ? (
       <div role='dialog' aria-labelledby='overlay-title' className={`${styles.overlay} ${styles.won}`}>
@@ -163,7 +176,7 @@ export const Game: FC = () => {
         bestScore={bestScore}
         boardSize={size}
         canUndo={prevState !== null}
-        onNewGame={startNewGameHandler}
+        onNewGame={requestNewGameHandler}
         onUndo={revertStateBackHandler}
       />
       <div className={styles.board} onTouchEnd={onTouchEnd} onTouchStart={onTouchStart}>
@@ -188,6 +201,18 @@ export const Game: FC = () => {
       <div className={styles.camera}>
         <VideoControl isVideoEnabled={isVideoEnabled} WIDTH={320} HEIGHT={240} onDirectionChange={updateState} />
       </div>
+      <ConfirmDialog
+        open={pendingNewGameSize !== null}
+        title='Start a new game?'
+        message={`This ends your current game with a score of ${score}.`}
+        cancelLabel='Keep playing'
+        confirmLabel={
+          pendingNewGameSize === null || pendingNewGameSize === size
+            ? 'New game'
+            : `Play ${pendingNewGameSize}×${pendingNewGameSize}`
+        }
+        onClose={confirmNewGameHandler}
+      />
     </main>
   );
 };
