@@ -8,7 +8,7 @@ type TileProps = {
   isMerged?: boolean;
 };
 
-export const Tile: FC<TileProps> = ({ value, position: [row, col], isMerged, boardSize }): JSX.Element => {
+export const Tile: FC<TileProps> = ({ value, position: [row, col], isMerged, boardSize }) => {
   return (
     <div
       className={`tile-wrapper ${isMerged ? 'merged' : 'new'}`}

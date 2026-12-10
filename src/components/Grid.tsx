@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 import { TileMeta } from '../types';
 import './Grid.scss';
 import { Tile } from './Tile';
@@ -7,9 +7,10 @@ import { ANIMATION_DURATION } from '../configs/consts';
 type GridProps = {
   size: number;
   tiles: TileMeta[];
+  children?: ReactNode;
 };
 
-export const Grid: FC<GridProps> = ({ size, tiles, children }): JSX.Element => {
+export const Grid: FC<GridProps> = ({ size, tiles, children }) => {
   const style = {
     '--cell-size': `${100 / size}%`,
     '--merge-duration': `${ANIMATION_DURATION}ms`,

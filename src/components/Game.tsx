@@ -23,7 +23,7 @@ type GameState = {
   score: number;
 };
 
-export const Game: FC = (): JSX.Element => {
+export const Game: FC = () => {
   const [size, setSize] = useState(DEFAULT_SIZE);
   const [tiles, setTiles] = useState<TileMeta[]>(generateInitialTiles(size));
   const [prevState, setPrevState] = useState<GameState | null>(null);

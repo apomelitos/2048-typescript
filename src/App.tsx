@@ -2,7 +2,7 @@ import { FC } from 'react';
 import { Game } from './components/Game';
 import './App.scss';
 
-export const App: FC = (): JSX.Element => {
+export const App: FC = () => {
   return (
     <div className='App'>
       <Game />

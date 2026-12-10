@@ -21,7 +21,7 @@ export const Header: FC<HeaderProps> = ({
   onRevertStateBack,
   onEnableWebCamGestures,
   onResizeBoard,
-}): JSX.Element => {
+}) => {
   return (
     <div>
       <label htmlFor='webCamGestures'>

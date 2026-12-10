@@ -18,7 +18,7 @@ export const VideoControl: FC<VideoControlProps> = ({
   WIDTH,
   HEIGHT,
   isVideoEnabled,
-}): JSX.Element => {
+}) => {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [model, setModel] = useState<handPose.HandPose | null>(null);
