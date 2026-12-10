@@ -14,10 +14,11 @@ const MIN_HAND_CONFIDENCE = 0.8;
 // Hand landmark index of the middle finger's DIP joint
 const MIDDLE_FINGER_DIP = 11;
 
-// x and y are normalized to [0, 1] in the unmirrored camera frame:
-// the hand in the outer quarter of a side gives that direction.
+// x and y are normalized to [0, 1] in the unmirrored camera frame, where the player's right is the
+// frame's left. The preview is mirrored, so the hand in the outer quarter of a side, as the player
+// sees it, gives that direction.
 const getDirection = (x: number, y: number): Direction | undefined => {
-  if (Math.abs(x - 0.5) > 0.25) return x > 0.5 ? 'RIGHT' : 'LEFT';
+  if (Math.abs(x - 0.5) > 0.25) return x < 0.5 ? 'RIGHT' : 'LEFT';
   if (Math.abs(y - 0.5) > 0.25) return y < 0.5 ? 'UP' : 'DOWN';
 };
 
