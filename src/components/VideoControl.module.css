@@ -1,6 +1,4 @@
-.video-wrapper {
-  max-width: "100%";
-  text-align: "center";
+.wrapper {
   overflow: hidden;
   max-width: 100%;
   text-align: center;

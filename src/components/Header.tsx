@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import './Header.scss';
+import styles from './Header.module.css';
 
 const GRID_SIZES: number[] = [4, 5, 6];
 
@@ -29,6 +29,7 @@ export const Header: FC<HeaderProps> = ({
       <label htmlFor='webCamGestures'>
         <input
           type='checkbox'
+          className={styles.checkbox}
           name='webCamGestures'
           id='webCamGestures'
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => onEnableWebCamGestures(e.target.checked)}
@@ -48,23 +49,23 @@ export const Header: FC<HeaderProps> = ({
           </option>
         ))}
       </select>
-      <header className='header'>
-        <h1 className='title'>2048</h1>
-        <div className='controls'>
-          <div className='score'>
-            <h4 className='score-title'>Score</h4>
+      <header className={styles.header}>
+        <h1 className={styles.title}>2048</h1>
+        <div className={styles.controls}>
+          <div className={styles.score}>
+            <h4 className={styles.scoreTitle}>Score</h4>
             {score}
           </div>
-          <div className='score'>
-            <h4 className='score-title'>Best</h4>
+          <div className={styles.score}>
+            <h4 className={styles.scoreTitle}>Best</h4>
             {bestScore}
           </div>
         </div>
-        <div className='controls'>
-          <button className='game-button' onClick={() => onStartNewGame(boardSize)}>
+        <div className={styles.controls}>
+          <button className={styles.gameButton} onClick={() => onStartNewGame(boardSize)}>
             New game
           </button>
-          <button disabled={prevStateIsNull} className='game-button' onClick={onRevertStateBack}>
+          <button disabled={prevStateIsNull} className={styles.gameButton} onClick={onRevertStateBack}>
             One move back
           </button>
         </div>

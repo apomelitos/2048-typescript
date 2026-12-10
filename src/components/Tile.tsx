@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import './Tile.scss';
+import styles from './Tile.module.css';
 
 type TileProps = {
   value: number;
@@ -11,13 +11,15 @@ type TileProps = {
 export const Tile: FC<TileProps> = ({ value, position: [row, col], isMerged, boardSize }) => {
   return (
     <div
-      className={`tile-wrapper ${isMerged ? 'merged' : 'new'}`}
+      className={`${styles.wrapper} ${isMerged ? styles.merged : styles.new}`}
       style={{
         top: `${(row * 100) / boardSize}%`,
         left: `${(col * 100) / boardSize}%`,
       }}
     >
-      <div className={`tile tile-${value}`}>{value}</div>
+      <div className={styles.tile} data-value={value}>
+        {value}
+      </div>
     </div>
   );
 };

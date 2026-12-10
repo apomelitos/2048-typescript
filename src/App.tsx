@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 import { Game } from './components/Game';
-import './App.scss';
+import styles from './App.module.css';
 
 export const App: FC = () => {
   return (
-    <div className='App'>
+    <div className={styles.app}>
       <Game />
     </div>
   );

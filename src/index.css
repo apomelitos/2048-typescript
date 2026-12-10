@@ -1,3 +1,10 @@
+:root {
+  --text-color: #887070;
+  --board-color: #bbada0;
+  --border-radius: 5px;
+  --grid-gap: 1vmin;
+}
+
 body {
   margin: 0;
   font-family:

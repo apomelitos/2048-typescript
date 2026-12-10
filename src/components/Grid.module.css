@@ -1,0 +1,22 @@
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--grid-gap);
+  position: relative;
+  box-sizing: border-box;
+}
+
+.cell {
+  padding: var(--grid-gap);
+  width: var(--cell-size);
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+}
+
+.cellInner {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--border-radius);
+  background-color: #9e9494;
+}

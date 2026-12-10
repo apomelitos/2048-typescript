@@ -5,7 +5,7 @@ import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url'
 import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
 
 import type { Direction } from '../types';
-import './VideoControl.scss';
+import styles from './VideoControl.module.css';
 
 const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
@@ -127,5 +127,5 @@ export const VideoControl: FC<VideoControlProps> = ({ onDirectionChange, WIDTH, 
     };
   }, [stream, video]);
 
-  return <div className='video-wrapper'>{stream && <video ref={setVideo} autoPlay muted></video>}</div>;
+  return <div className={styles.wrapper}>{stream && <video ref={setVideo} autoPlay muted></video>}</div>;
 };

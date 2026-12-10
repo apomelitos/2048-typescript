@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 import type { TileMeta } from '../types';
-import './Grid.scss';
+import styles from './Grid.module.css';
 import { Tile } from './Tile';
 import { ANIMATION_DURATION } from '../configs/consts';
 
@@ -17,7 +17,7 @@ export const Grid: FC<GridProps> = ({ size, tiles, children }) => {
   } as React.CSSProperties;
 
   return (
-    <div className='grid' style={style}>
+    <div className={styles.grid} style={style}>
       {children}
       {tiles
         .sort((a, b) => a.id - b.id) // Required for CSS transitions
@@ -26,8 +26,8 @@ export const Grid: FC<GridProps> = ({ size, tiles, children }) => {
         ))}
 
       {Array.from({ length: size ** 2 }, (_, idx) => idx).map((key) => (
-        <div key={key} className='grid-cell'>
-          <div className='grid-cell-inner' />
+        <div key={key} className={styles.cell}>
+          <div className={styles.cellInner} />
         </div>
       ))}
     </div>

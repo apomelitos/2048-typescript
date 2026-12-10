@@ -14,7 +14,7 @@ import { Grid } from './Grid';
 import { Header } from './Header';
 import { VideoControl } from './VideoControl';
 import { ANIMATION_DURATION } from '../configs/consts';
-import './Game.scss';
+import styles from './Game.module.css';
 
 const DEFAULT_SIZE = 4;
 
@@ -103,10 +103,10 @@ export const Game: FC = () => {
 
   const overlay =
     isGameWon && shouldShowWinOverlay ? (
-      <div className='overlay win'>
+      <div className={`${styles.overlay} ${styles.win}`}>
         you won
         <button
-          className='btn'
+          className={styles.btn}
           onClick={() => setShouldShowWinOverlay(false)}
           onTouchStart={() => setShouldShowWinOverlay(false)}
         >
@@ -114,12 +114,12 @@ export const Game: FC = () => {
         </button>
       </div>
     ) : (
-      isGameOver && <div className='overlay'>game over</div>
+      isGameOver && <div className={styles.overlay}>game over</div>
     );
 
   return (
     <>
-      <div className='wrapper'>
+      <div className={styles.wrapper}>
         <Header
           onStartNewGame={startNewGameHandler}
           onRevertStateBack={revertStateBackHandler}
@@ -130,7 +130,7 @@ export const Game: FC = () => {
           onEnableWebCamGestures={setIsVideoEnabled}
           onResizeBoard={setSize}
         />
-        <div className='board' onTouchEnd={onTouchEnd} onTouchStart={onTouchStart}>
+        <div className={styles.board} onTouchEnd={onTouchEnd} onTouchStart={onTouchStart}>
           <Grid size={size} tiles={tiles}>
             {overlay}
           </Grid>
