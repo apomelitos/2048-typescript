@@ -1,4 +1,4 @@
-import { FC, useEffect, useState, useRef } from 'react';
+import { FC, useEffect, useEffectEvent, useState } from 'react';
 
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
 import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
@@ -11,7 +11,7 @@ const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const DETECTION_INTERVAL_MS = 80;
 const MIN_HAND_CONFIDENCE = 0.8;
-// Same point as handpose's annotations.middleFinger[2]
+// Hand landmark index of the middle finger's DIP joint
 const MIDDLE_FINGER_DIP = 11;
 
 // x and y are normalized to [0, 1] in the unmirrored camera frame:
@@ -21,14 +21,21 @@ const getDirection = (x: number, y: number): Direction | undefined => {
   if (Math.abs(y - 0.5) > 0.25) return y < 0.5 ? 'UP' : 'DOWN';
 };
 
+const fetchModel = async (): Promise<Uint8Array> => {
+  const response = await fetch(MODEL_URL);
+  if (!response.ok) throw new Error(`Failed to fetch hand landmarker model (${response.status})`);
+  return new Uint8Array(await response.arrayBuffer());
+};
+
 // The library is imported on first use, so it stays out of the main bundle.
+// The model downloads alongside it, and both delegate attempts share the bytes.
 const createHandLandmarker = async (): Promise<HandLandmarker> => {
-  const { HandLandmarker } = await import('@mediapipe/tasks-vision');
+  const [{ HandLandmarker }, modelAssetBuffer] = await Promise.all([import('@mediapipe/tasks-vision'), fetchModel()]);
   const create = (delegate: 'GPU' | 'CPU') =>
     HandLandmarker.createFromOptions(
       { wasmLoaderPath, wasmBinaryPath },
       {
-        baseOptions: { modelAssetPath: MODEL_URL, delegate },
+        baseOptions: { modelAssetBuffer, delegate },
         runningMode: 'VIDEO',
         numHands: 1,
         minHandDetectionConfidence: MIN_HAND_CONFIDENCE,
@@ -42,6 +49,14 @@ const createHandLandmarker = async (): Promise<HandLandmarker> => {
     return create('CPU');
   }
 };
+
+// Created once per page and kept across webcam toggles; a failed attempt is retried next time.
+let handLandmarkerPromise: Promise<HandLandmarker> | undefined;
+const getHandLandmarker = (): Promise<HandLandmarker> =>
+  (handLandmarkerPromise ??= createHandLandmarker().catch((error: unknown) => {
+    handLandmarkerPromise = undefined;
+    throw error;
+  }));
 
 type VideoControlProps = {
   onDirectionChange: (direction: Direction) => void;
@@ -59,11 +74,8 @@ export const VideoControl: FC<VideoControlProps> = ({
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
 
-  // Read through a ref so a new callback on each Game render doesn't reload the model.
-  const onDirectionChangeRef = useRef(onDirectionChange);
-  useEffect(() => {
-    onDirectionChangeRef.current = onDirectionChange;
-  });
+  // Always calls the latest callback without making it an effect dependency.
+  const emitDirection = useEffectEvent(onDirectionChange);
 
   // get stream
   useEffect(() => {
@@ -90,30 +102,25 @@ export const VideoControl: FC<VideoControlProps> = ({
     };
   }, [isVideoEnabled, WIDTH, HEIGHT]);
 
-  // start video, load the model and poll it
+  // start video and poll the model
   useEffect(() => {
     if (!stream || !video) return;
 
     video.srcObject = stream;
 
     let cancelled = false;
-    let landmarker: HandLandmarker | undefined;
     let intervalId: number | undefined;
 
-    createHandLandmarker()
-      .then((created) => {
-        if (cancelled) {
-          created.close();
-          return;
-        }
-        landmarker = created;
+    getHandLandmarker()
+      .then((landmarker) => {
+        if (cancelled) return;
         intervalId = window.setInterval(() => {
           if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
 
-          const point = created.detectForVideo(video, performance.now()).landmarks[0]?.[MIDDLE_FINGER_DIP];
+          const point = landmarker.detectForVideo(video, performance.now()).landmarks[0]?.[MIDDLE_FINGER_DIP];
           const direction = point && getDirection(point.x, point.y);
 
-          if (direction) onDirectionChangeRef.current(direction);
+          if (direction) emitDirection(direction);
         }, DETECTION_INTERVAL_MS);
       })
       .catch((error) => console.error(error));
@@ -121,7 +128,6 @@ export const VideoControl: FC<VideoControlProps> = ({
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
-      landmarker?.close();
       video.srcObject = null;
     };
   }, [stream, video]);
