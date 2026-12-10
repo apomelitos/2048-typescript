@@ -18,7 +18,7 @@ export const Grid: FC<GridProps> = ({ size, tiles }) => {
   return (
     <div className={styles.grid} style={style}>
       {tiles
-        .sort((a, b) => a.id - b.id) // Required for CSS transitions
+        .toSorted((a, b) => a.id - b.id) // Required for CSS transitions
         .map(({ id, value, position, isMerged }) => (
           <Tile key={id} value={value} position={position} isMerged={isMerged} />
         ))}
