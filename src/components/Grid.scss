@@ -9,13 +9,13 @@ $gap: 1vmin;
   &-cell {
     padding: $gap;
     width: var(--cell-size);
-    aspect-ratio: 1/1;
+    aspect-ratio: 1 / 1;
 
     box-sizing: border-box;
     &-inner {
       box-sizing: border-box;
       width: 100%;
-      aspect-ratio: 1/1;
+      aspect-ratio: 1 / 1;
       border-radius: 5px;
       background-color: #9e9494;
     }

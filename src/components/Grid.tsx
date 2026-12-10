@@ -25,13 +25,11 @@ export const Grid: FC<GridProps> = ({ size, tiles, children }) => {
           <Tile key={id} value={value} position={position} isMerged={isMerged} boardSize={size} />
         ))}
 
-      {Array(size * size)
-        .fill(0)
-        .map((_, idx) => (
-          <div key={`cell-${idx}`} className='grid-cell'>
-            <div className='grid-cell-inner' />
-          </div>
-        ))}
+      {Array.from({ length: size ** 2 }, (_, idx) => idx).map((key) => (
+        <div key={key} className='grid-cell'>
+          <div className='grid-cell-inner' />
+        </div>
+      ))}
     </div>
   );
 };

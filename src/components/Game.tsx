@@ -1,4 +1,4 @@
-import { FC, useState, useRef, useEffect } from 'react';
+import { FC, useState, useRef } from 'react';
 import { TileMeta, Direction } from '../types';
 import { useHandleButtons } from '../hooks/useHandleButtons';
 import { useHandleTouches } from '../hooks/useHandleTouches';
@@ -25,6 +25,7 @@ type GameState = {
 
 export const Game: FC = () => {
   const [size, setSize] = useState(DEFAULT_SIZE);
+
   const [tiles, setTiles] = useState<TileMeta[]>(generateInitialTiles(size));
   const [prevState, setPrevState] = useState<GameState | null>(null);
 
@@ -97,11 +98,8 @@ export const Game: FC = () => {
     setPrevState(null);
     setIsGameOver(false);
     setShouldShowWinOverlay(true);
+    setSize(size);
   };
-
-  useEffect(() => {
-    startNewGameHandler(size);
-  }, [size]);
 
   const overlay =
     isGameWon && shouldShowWinOverlay ? (

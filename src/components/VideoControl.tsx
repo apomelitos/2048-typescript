@@ -65,12 +65,7 @@ type VideoControlProps = {
   isVideoEnabled: boolean;
 };
 
-export const VideoControl: FC<VideoControlProps> = ({
-  onDirectionChange,
-  WIDTH,
-  HEIGHT,
-  isVideoEnabled,
-}) => {
+export const VideoControl: FC<VideoControlProps> = ({ onDirectionChange, WIDTH, HEIGHT, isVideoEnabled }) => {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
 
